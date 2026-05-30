@@ -38,6 +38,13 @@ interface NoteRepository {
   suspend fun insert(note: Note): Long
 
   /**
+   * Creates multiple new notes.
+   *
+   * @return Ids of inserted notes.
+   */
+  suspend fun insertAll(notes: List<Note>): List<Long>
+
+  /**
    * Updates an existing note.
    */
   suspend fun update(note: Note)

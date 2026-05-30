@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import com.mapnotes.core.domain.model.Note
 import com.mapnotes.core.presentation.location.LocationUiState
 import com.mapnotes.core.presentation.weather.WeatherUiState
-import com.mapnotes.feature.presentation.home.components.HomeContent
+import com.mapnotes.feature.presentation.home.contents.HomeContent
 
 /**
  * Home screen UI.

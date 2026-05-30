@@ -1,6 +1,7 @@
 package com.mapnotes.feature.presentation.settings.dialogs
 
 import androidx.compose.runtime.Composable
+import com.mapnotes.core.ui.components.dialog.ConfirmationDialogHost
 
 /**
  * Shows the reset confirmation dialog only when it is requested.
@@ -17,10 +18,13 @@ internal fun SettingsResetDialogHost(
   onDismiss: () -> Unit,
   onConfirm: () -> Unit
 ) {
-  if (!showResetDialog) return
-
-  SettingsResetDialog(
-    isResetting = isResetting,
+  ConfirmationDialogHost(
+    showDialog = showResetDialog,
+    title = "Reset database?",
+    message = "All current notes will be deleted and the default notes will be restored. " +
+      "This action cannot be undone.",
+    confirmText = "Reset",
+    isConfirming = isResetting,
     onDismiss = onDismiss,
     onConfirm = onConfirm
   )

@@ -10,7 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mapnotes.core.location.place.PlaceNameProvider
@@ -20,7 +19,7 @@ import com.mapnotes.core.presentation.location.permission.LocationPermissionRequ
 import com.mapnotes.core.presentation.location.permission.LocationPermissionState
 import com.mapnotes.core.presentation.location.permission.LocationPermissionViewModel
 import com.mapnotes.core.presentation.location.permission.findActivity
-import com.mapnotes.core.util.formatCoordinate
+import com.mapnotes.core.util.formatters.formatCoordinate
 
 /**
  * Creates a controller for current device location.

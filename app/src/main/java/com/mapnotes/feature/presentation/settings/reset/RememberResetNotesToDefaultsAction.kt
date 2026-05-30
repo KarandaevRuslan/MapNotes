@@ -6,7 +6,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import com.mapnotes.core.util.toast
+import com.mapnotes.core.util.other.toast
 import kotlinx.coroutines.launch
 
 private const val RESET_SUCCESS_MESSAGE = "Database reset to defaults."

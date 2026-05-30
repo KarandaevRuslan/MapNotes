@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.mapnotes.core.domain.model.location.MapPoint
-import com.mapnotes.core.domain.model.location.toMapPoint
+import com.mapnotes.core.util.mappers.toMapPoint
 import com.mapnotes.core.location.LocationDefaults
 import com.mapnotes.core.ui.components.map.camera.OsmMapCameraConfig
 import com.mapnotes.core.ui.components.map.camera.focusOn

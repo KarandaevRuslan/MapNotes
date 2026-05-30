@@ -1,7 +1,7 @@
 package com.mapnotes.feature.ui.components.maps
 
 import com.mapnotes.core.domain.model.location.MapPoint
-import com.mapnotes.core.domain.model.location.toMapPoint
+import com.mapnotes.core.util.mappers.toMapPoint
 import com.mapnotes.core.presentation.location.LocationResolveMode
 import com.mapnotes.core.presentation.location.LocationUiState
 

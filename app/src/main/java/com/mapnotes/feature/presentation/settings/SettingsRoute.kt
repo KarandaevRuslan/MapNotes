@@ -6,29 +6,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mapnotes.BuildConfig
 import com.mapnotes.core.domain.model.Note
-import com.mapnotes.core.export.JSON_MIME_TYPE
-import com.mapnotes.core.export.notes.NOTES_EXPORT_FILE_NAME
-import com.mapnotes.core.export.notes.buildNotesExportJson
-import com.mapnotes.core.export.rememberDocumentExporter
+import com.mapnotes.core.json.JSON_MIME_TYPE
+import com.mapnotes.core.json.JSON_MIME_TYPES
+import com.mapnotes.core.json.export_json.notes.NOTES_EXPORT_FILE_NAME
+import com.mapnotes.core.json.export_json.notes.buildNotesExportJson
+import com.mapnotes.core.json.export_json.rememberDocumentExporter
+import com.mapnotes.core.json.import_json.notes.parseNotesImportJson
+import com.mapnotes.core.json.import_json.rememberDocumentImporter
 import com.mapnotes.core.presentation.settings.SettingsViewModel
 import com.mapnotes.feature.presentation.settings.dialogs.SettingsResetDialogHost
 import com.mapnotes.feature.presentation.settings.reset.rememberResetNotesToDefaultsAction
 
-/**
- * Route-level container for the settings feature.
- *
- * This composable owns feature side effects:
- * - collecting settings state from [SettingsViewModel];
- * - launching notes export flow;
- * - showing reset confirmation dialog;
- * - resetting notes to default values.
- *
- * [SettingsScreen] remains a stateless UI-only composable.
- *
- * @param settingsViewModel ViewModel that exposes settings state and actions.
- * @param notes Notes currently available for export.
- */
 @Composable
 fun SettingsRoute(
   settingsViewModel: SettingsViewModel,
@@ -38,6 +28,7 @@ fun SettingsRoute(
 
   var showResetDialog by remember { mutableStateOf(false) }
   var isExporting by remember { mutableStateOf(false) }
+  var isImporting by remember { mutableStateOf(false) }
   var isResetting by remember { mutableStateOf(false) }
 
   val exportNotes = rememberDocumentExporter<List<Note>>(
@@ -51,6 +42,23 @@ fun SettingsRoute(
     successMessage = "Notes exported.",
     onExportingChange = { exporting ->
       isExporting = exporting
+    }
+  )
+
+  val importNotes = rememberDocumentImporter<List<Note>>(
+    mimeTypes = JSON_MIME_TYPES,
+    parseContent = { json ->
+      parseNotesImportJson(
+        json = json,
+        preserveIds = false
+      )
+    },
+    onImport = { importedNotes ->
+      settingsViewModel.importNotes(importedNotes)
+    },
+    successMessage = "Notes imported.",
+    onImportingChange = { importing ->
+      isImporting = importing
     }
   )
 
@@ -75,12 +83,15 @@ fun SettingsRoute(
 
   SettingsScreen(
     themeMode = settings.themeMode,
+    appVersionName = BuildConfig.VERSION_NAME,
     isExporting = isExporting,
+    isImporting = isImporting,
     isResetting = isResetting,
     onThemeModeSelect = settingsViewModel::setThemeMode,
     onExportClick = {
       exportNotes(notes)
     },
+    onImportClick = importNotes,
     onResetClick = {
       showResetDialog = true
     }

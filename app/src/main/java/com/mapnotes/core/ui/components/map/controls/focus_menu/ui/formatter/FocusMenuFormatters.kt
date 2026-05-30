@@ -3,7 +3,7 @@ package com.mapnotes.core.ui.components.map.controls.focus_menu.ui.formatter
 import com.mapnotes.core.domain.model.location.MapPoint
 import com.mapnotes.core.ui.components.map.controls.focus_menu.model.OsmFocusMenuItem
 import com.mapnotes.core.ui.components.map.controls.focus_menu.model.OsmFocusMenuItemKind
-import com.mapnotes.core.util.formatCoordinates
+import com.mapnotes.core.util.formatters.formatCoordinates
 import java.util.Locale
 import kotlin.math.roundToInt
 

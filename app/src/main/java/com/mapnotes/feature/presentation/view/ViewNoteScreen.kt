@@ -1,32 +1,25 @@
 package com.mapnotes.feature.presentation.view
 
-import androidx.compose.foundation.layout.Arrangement
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.mapnotes.app.adaptive_layout.AdaptiveLayoutType
+import com.mapnotes.app.adaptive_layout.rememberAdaptiveLayoutType
 import com.mapnotes.core.domain.model.Note
 import com.mapnotes.core.presentation.location.LocationUiState
 import com.mapnotes.core.presentation.weather.WeatherUiState
-import com.mapnotes.core.util.formatLastUpdatedAt
+import com.mapnotes.core.util.formatters.formatLastUpdatedAt
+import com.mapnotes.feature.presentation.view.contents.ViewNoteSinglePaneContent
+import com.mapnotes.feature.presentation.view.contents.ViewNoteTwoPaneContent
 
 /**
  * Note details screen: note content, mini map, and weather for the note location.
@@ -34,6 +27,7 @@ import com.mapnotes.core.util.formatLastUpdatedAt
  * This screen is UI-only. It does not create ViewModels and does not orchestrate
  * location/weather loading.
  */
+@SuppressLint("UnusedBoxWithConstraintsScope")
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun ViewNoteScreen(
@@ -46,7 +40,9 @@ fun ViewNoteScreen(
   onMapFocusClick: () -> Unit,
   onWeatherCardRetry: () -> Unit,
   onEditClick: () -> Unit,
-  onDeleteClick: () -> Unit
+  onDeleteClick: () -> Unit,
+  onBackClick: () -> Unit,
+  modifier: Modifier = Modifier
 ) {
   val pullRefreshState = rememberPullRefreshState(
     refreshing = isPullRefreshing,
@@ -58,72 +54,56 @@ fun ViewNoteScreen(
   }
 
   Box(
-    modifier = Modifier
+    modifier = modifier
       .fillMaxSize()
       .pullRefresh(pullRefreshState)
   ) {
-    Column(
-      modifier = Modifier
-        .fillMaxSize()
-        .verticalScroll(rememberScrollState())
-        .padding(horizontal = 16.dp, vertical = 8.dp)
+    BoxWithConstraints(
+      modifier = Modifier.fillMaxSize()
     ) {
-      LastUpdatedRow(
-        text = lastUpdatedText
+      val layoutType = rememberAdaptiveLayoutType(
+        maxWidth = maxWidth,
+        maxHeight = maxHeight
       )
 
-      Text(
-        text = note.content,
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.padding(top = 16.dp)
-      )
+      when (layoutType) {
+        AdaptiveLayoutType.SinglePane -> {
+          ViewNoteSinglePaneContent(
+            note = note,
+            lastUpdatedText = lastUpdatedText,
+            noteLocationState = noteLocationState,
+            currentLocationState = currentLocationState,
+            noteWeatherState = noteWeatherState,
+            onMapFocusClick = onMapFocusClick,
+            onWeatherCardRetry = onWeatherCardRetry,
+            onEditClick = onEditClick,
+            onDeleteClick = onDeleteClick,
+            modifier = Modifier.fillMaxSize()
+          )
+        }
 
-      ViewNoteLocationSection(
-        note = note,
-        currentLocationState = currentLocationState,
-        onMapFocusClick = onMapFocusClick
-      )
-
-      ViewNoteWeatherSection(
-        noteLocationState = noteLocationState,
-        noteWeatherState = noteWeatherState,
-        onRetry = onWeatherCardRetry
-      )
-
-      ViewNoteActions(
-        onEditClick = onEditClick,
-        onDeleteClick = onDeleteClick
-      )
+        AdaptiveLayoutType.TwoPane -> {
+          ViewNoteTwoPaneContent(
+            note = note,
+            lastUpdatedText = lastUpdatedText,
+            noteLocationState = noteLocationState,
+            currentLocationState = currentLocationState,
+            noteWeatherState = noteWeatherState,
+            onMapFocusClick = onMapFocusClick,
+            onWeatherCardRetry = onWeatherCardRetry,
+            onEditClick = onEditClick,
+            onDeleteClick = onDeleteClick,
+            onBackClick = onBackClick,
+            modifier = Modifier.fillMaxSize()
+          )
+        }
+      }
     }
 
     PullRefreshIndicator(
       refreshing = isPullRefreshing,
       state = pullRefreshState,
       modifier = Modifier.align(Alignment.TopCenter)
-    )
-  }
-}
-
-@Composable
-private fun LastUpdatedRow(
-  text: String
-) {
-  Row(
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(6.dp)
-  ) {
-    Icon(
-      imageVector = Icons.Default.AccessTime,
-      contentDescription = null,
-      modifier = Modifier.size(16.dp),
-      tint = MaterialTheme.colorScheme.outline
-    )
-
-    Text(
-      text = "Updated: $text",
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.outline
     )
   }
 }

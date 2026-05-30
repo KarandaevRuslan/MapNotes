@@ -2,6 +2,7 @@ package com.mapnotes.core.domain.model.location
 
 import com.mapnotes.core.location.AppLocation
 import com.mapnotes.core.location.LocatedPlace
+import com.mapnotes.core.util.mappers.toMapPoint
 
 /**
  * Creates a [MapPoint] only when both coordinate values are available.

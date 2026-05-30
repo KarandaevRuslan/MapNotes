@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MapNotes</string>
+    <string name="settings_about_app_title">MapNotes v%1$s</string>
+    <string name="settings_about_app_description">An app for creating notes linked to geographic points on the map. Weather data is provided by Open-Meteo.</string>
+    <string name="settings_about_app_developer">Developed by Karandaev Ruslan.</string>
 </resources>

@@ -9,24 +9,18 @@ import com.mapnotes.core.domain.model.Note
  * Describes app-level UI chrome for the current navigation destination.
  *
  * This model keeps route-specific scaffold decisions, such as top bar visibility,
- * bottom navigation visibility, title, and FAB visibility, outside of the root composable.
+ * app navigation visibility, title, and FAB visibility, outside of the root composable.
  */
 data class AppDestination(
   val route: String?,
   val title: String,
   val showTopBar: Boolean,
   val showBackButton: Boolean,
-  val showBottomBar: Boolean,
+  val showNavigation: Boolean,
   val showCreateNoteFab: Boolean,
   val protectStatusBar: Boolean
 )
 
-/**
- * Creates an [AppDestination] from the current navigation back stack entry and app data.
- *
- * @param navBackStackEntry Current navigation back stack entry.
- * @param notes Notes used to resolve the title for note detail screens.
- */
 @Composable
 fun rememberAppDestination(
   navBackStackEntry: NavBackStackEntry?,
@@ -49,7 +43,7 @@ fun rememberAppDestination(
       ),
       showTopBar = !isMapRoute,
       showBackButton = !isTopLevelRoute,
-      showBottomBar = isTopLevelRoute,
+      showNavigation = isTopLevelRoute,
       showCreateNoteFab = isHomeRoute,
       protectStatusBar = isMapRoute
     )

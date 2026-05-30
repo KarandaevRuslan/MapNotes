@@ -52,6 +52,15 @@ class LocalNoteRepository(
   }
 
   /**
+   * Inserts multiple notes into the local database.
+   */
+  override suspend fun insertAll(notes: List<Note>): List<Long> {
+    return noteDao.insertAll(
+      notes.map { note -> note.toEntity() }
+    )
+  }
+
+  /**
    * Updates a note in the local database.
    */
   override suspend fun update(note: Note) {

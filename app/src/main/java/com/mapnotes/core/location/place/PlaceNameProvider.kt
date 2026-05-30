@@ -1,8 +1,7 @@
 package com.mapnotes.core.location.place
 
 import com.mapnotes.core.location.AppLocation
-import com.mapnotes.core.util.formatCoordinates
-import java.util.Locale
+import com.mapnotes.core.util.formatters.formatCoordinates
 
 /**
  * Provides human-readable place names for geographic locations.

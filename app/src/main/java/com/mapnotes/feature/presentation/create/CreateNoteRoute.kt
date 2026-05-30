@@ -9,7 +9,8 @@ import com.mapnotes.feature.presentation.create.effects.CreateNoteRouteEffects
 import com.mapnotes.feature.presentation.create.location.rememberCreateNoteMapLocationController
 import com.mapnotes.feature.presentation.create.save.saveNote
 import com.mapnotes.feature.presentation.create.state.canSaveCreateNote
-import com.mapnotes.feature.presentation.create.state.rememberCreateNoteFormState
+import com.mapnotes.feature.presentation.create.state.createNoteFormViewModelKey
+import com.mapnotes.feature.presentation.create.state.rememberCreateNoteFormViewModel
 import com.mapnotes.feature.presentation.create.state.rememberInitialSelectedPoint
 import com.mapnotes.feature.ui.components.maps.currentLocationPoint
 
@@ -49,14 +50,21 @@ fun CreateNoteRoute(
     longitude = prefilledLongitude
   )
 
+  val formViewModelKey = createNoteFormViewModelKey(
+    editedNote = editedNote,
+    prefilledLatitude = prefilledLatitude,
+    prefilledLongitude = prefilledLongitude
+  )
+
+  val formState = rememberCreateNoteFormViewModel(
+    initialSelectedPoint = initialSelectedPoint,
+    viewModelKey = formViewModelKey
+  )
+
   val locationController = rememberCreateNoteMapLocationController(
     locationResolver = app.locationResolver,
     settingsViewModel = settingsViewModel,
     isEditMode = isEditMode,
-    initialSelectedPoint = initialSelectedPoint
-  )
-
-  val formState = rememberCreateNoteFormState(
     initialSelectedPoint = initialSelectedPoint
   )
 
@@ -83,6 +91,7 @@ fun CreateNoteRoute(
       isEditMode = isEditMode,
       editedNote = editedNote
     ),
+    isEditMode = isEditMode,
     onTitleChange = formState::onTitleChange,
     onContentChange = formState::onContentChange,
     onMapFocusClick = {
@@ -110,6 +119,7 @@ fun CreateNoteRoute(
       )
 
       onBackClick()
-    }
+    },
+    onBackClick = onBackClick
   )
 }

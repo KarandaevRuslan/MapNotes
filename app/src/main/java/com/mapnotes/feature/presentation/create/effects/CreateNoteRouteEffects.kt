@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import com.mapnotes.core.domain.model.Note
 import com.mapnotes.core.domain.model.location.MapPoint
-import com.mapnotes.feature.presentation.create.state.CreateNoteFormState
+import com.mapnotes.feature.presentation.create.state.CreateNoteFormViewModel
 
 /**
  * Applies route-level effects for create/edit note flow.
@@ -25,7 +25,7 @@ internal fun CreateNoteRouteEffects(
   isEditMode: Boolean,
   initialSelectedPoint: MapPoint?,
   currentLocationPoint: MapPoint?,
-  formState: CreateNoteFormState
+  formState: CreateNoteFormViewModel
 ) {
   ApplyEditedNoteEffect(
     editedNote = editedNote,
@@ -46,7 +46,7 @@ internal fun CreateNoteRouteEffects(
 @Composable
 private fun ApplyEditedNoteEffect(
   editedNote: Note?,
-  formState: CreateNoteFormState
+  formState: CreateNoteFormViewModel
 ) {
   LaunchedEffect(editedNote) {
     formState.applyLoadedNoteIfNeeded(editedNote)
@@ -61,7 +61,7 @@ private fun RequestInitialCurrentLocationFocusEffect(
   isEditMode: Boolean,
   initialSelectedPoint: MapPoint?,
   currentLocationPoint: MapPoint?,
-  formState: CreateNoteFormState
+  formState: CreateNoteFormViewModel
 ) {
   LaunchedEffect(currentLocationPoint) {
     if (

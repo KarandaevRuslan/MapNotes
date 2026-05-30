@@ -20,7 +20,7 @@ import com.mapnotes.core.ui.components.card.AppCardDefaults
 import com.mapnotes.core.ui.components.card.AppCardIconBox
 import com.mapnotes.core.ui.components.card.AppCardSwipeAction
 import com.mapnotes.core.ui.components.card.AppSwipeActionCard
-import com.mapnotes.core.util.formatLastUpdatedAt
+import com.mapnotes.core.util.formatters.formatLastUpdatedAt
 
 /**
  * Note card with feature-specific swipe actions.

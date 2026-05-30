@@ -39,6 +39,12 @@ interface NoteDao {
   suspend fun insert(note: NoteEntity): Long
 
   /**
+   * Inserts multiple notes.
+   */
+  @Insert(onConflict = OnConflictStrategy.REPLACE)
+  suspend fun insertAll(notes: List<NoteEntity>): List<Long>
+
+  /**
    * Updates a note.
    */
   @Update
@@ -55,12 +61,6 @@ interface NoteDao {
    */
   @Query("DELETE FROM notes")
   suspend fun deleteAll()
-
-  /**
-   * Inserts multiple notes.
-   */
-  @Insert(onConflict = OnConflictStrategy.REPLACE)
-  suspend fun insertAll(notes: List<NoteEntity>)
 
   /**
    * Replaces all notes in one transaction.

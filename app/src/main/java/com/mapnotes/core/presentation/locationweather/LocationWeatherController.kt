@@ -8,7 +8,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.mapnotes.core.domain.model.location.MapPoint
 import com.mapnotes.core.location.place.PlaceNameProvider
 import com.mapnotes.core.location.resolver.LocationResolver
 import com.mapnotes.core.presentation.location.LocationController
@@ -19,7 +18,7 @@ import com.mapnotes.core.presentation.map.toMapPointOrNull
 import com.mapnotes.core.presentation.weather.WeatherResolveMode
 import com.mapnotes.core.presentation.weather.WeatherUiState
 import com.mapnotes.core.presentation.weather.WeatherViewModel
-import com.mapnotes.core.util.formatCoordinate
+import com.mapnotes.core.util.formatters.formatCoordinate
 import com.mapnotes.core.weather.WeatherProvider
 
 /**

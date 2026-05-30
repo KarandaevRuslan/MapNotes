@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mapnotes.core.domain.model.AppSettings
+import com.mapnotes.core.domain.model.Note
 import com.mapnotes.core.domain.model.ThemeMode
 import com.mapnotes.core.domain.repository.NoteRepository
 import com.mapnotes.core.domain.repository.SettingsRepository
@@ -119,6 +120,18 @@ class SettingsViewModel(
         placeName = placeName,
         updatedAt = updatedAt
       )
+    }
+  }
+
+
+  /**
+   * Imports notes by inserting them into the database.
+   */
+  fun importNotes(notes: List<Note>) {
+    if (notes.isEmpty()) return
+
+    viewModelScope.launch {
+      noteRepository.insertAll(notes)
     }
   }
 

@@ -10,9 +10,6 @@ import com.mapnotes.core.ui.components.map.controls.model.OsmMapControls
 import com.mapnotes.core.ui.components.map.controls.model.OsmMapInteractions
 import com.mapnotes.core.ui.components.map.viewport.OsmMapViewport
 import org.osmdroid.views.MapView
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalContext
-import com.mapnotes.core.util.toast
 
 /**
  * Full-size interactive map for browsing notes.
@@ -39,21 +36,6 @@ fun OsmMapView(
   mapRef: (MapView) -> Unit = {}
 ) {
   val currentLocationPoint = locationState.currentLocationPoint
-
-//  val context = LocalContext.current
-//
-//  LaunchedEffect(focusRequest) {
-//    if (focusRequest > 0) {
-//      context.toast(
-//        "Focus request: $focusRequest, target: " +
-//          if (currentLocationPoint != null) {
-//            "${currentLocationPoint.latitude}, ${currentLocationPoint.longitude}"
-//          } else {
-//            "null"
-//          }
-//      )
-//    }
-//  }
 
   val markers = remember(
     notes,
