@@ -35,7 +35,8 @@ ZIPALIGN = Path(
 )
 
 APKSIGNER = Path(
-    r"C:\Users\secre\AppData\Local\Android\Sdk\build-tools\36.0.0\apksigner.bat"
+    r"C:\Users\secre\AppData\Local\Android\Sdk\build-tools\36.0.0"
+    r"\apksigner.bat"
 )
 
 KEYTOOL = "keytool"
@@ -51,7 +52,8 @@ RUN_CLEAN_BEFORE_BUILD = False
 # If empty, the script will try to find the newest APK after Gradle build.
 # Example:
 # INPUT_APK_TO_SIGN = PROJECT_ROOT / "app/build/outputs/apk/release/app-release-unsigned.apk"
-INPUT_APK_TO_SIGN = PROJECT_ROOT / "app" / "build" / "outputs" / "apk" / "unsignedRelease" / "app-unsignedRelease-unsigned.apk"
+INPUT_APK_TO_SIGN = PROJECT_ROOT / "app" / "build" / "outputs" / \
+    "apk" / "unsignedRelease" / "app-unsignedRelease-unsigned.apk"
 
 APK_SEARCH_DIRS = [
     PROJECT_ROOT / "app" / "build" / "outputs" / "apk",
@@ -72,11 +74,7 @@ SIGNED_APK_NAME = "app-signed.apk"
 # Keystore config
 # ---------------------------------------------------------
 
-KEYSTORE_FILE = OUTPUT_DIR / "release.keystore"
-
-KEY_ALIAS = "proj_release"
-KEYSTORE_PASS = "mAvJTuXutGsjM5jLJ7vir3*a"
-KEY_PASS = "mAvJTuXutGsjM5jLJ7vir3*a"
+KEYSTORE_PROPERTIES_FILE = PROJECT_ROOT / "keystore.properties"
 
 KEY_DNAME = "CN=Proj Release,O=Ruslan Karandaev,OU=Android,C=US"
 
@@ -115,6 +113,125 @@ def ensure_dirs():
     OLD_KEYS_DIR.mkdir(parents=True, exist_ok=True)
 
 
+def load_properties(path):
+    """
+    Loads simple .properties file.
+
+    Supported format:
+      key=value
+
+    Empty lines and comments starting with # are ignored.
+    """
+    props = {}
+
+    if not path.exists():
+        raise RuntimeError(
+            f"Properties file was not found: {path}\n"
+            f"Create keystore.properties in the project root."
+        )
+
+    with path.open("r", encoding="utf-8") as file:
+        for line_number, raw_line in enumerate(file, start=1):
+            line = raw_line.strip()
+
+            if not line or line.startswith("#"):
+                continue
+
+            if "=" not in line:
+                raise RuntimeError(
+                    f"Invalid line in {path} at line {line_number}: "
+                    f"{raw_line.rstrip()}"
+                )
+
+            key, value = line.split("=", 1)
+            props[key.strip()] = value.strip()
+
+    return props
+
+
+def get_keystore_config():
+    """
+    Reads keystore settings from keystore.properties.
+    """
+    props = load_properties(KEYSTORE_PROPERTIES_FILE)
+
+    required_keys = [
+        "storeFile",
+        "storePassword",
+        "keyAlias",
+        "keyPassword",
+    ]
+
+    missing_keys = [
+        key for key in required_keys
+        if not props.get(key)
+    ]
+
+    if missing_keys:
+        raise RuntimeError(
+            f"Missing required keys in {KEYSTORE_PROPERTIES_FILE}: "
+            f"{', '.join(missing_keys)}"
+        )
+
+    store_file = Path(props["storeFile"])
+
+    if not store_file.is_absolute():
+        store_file = PROJECT_ROOT / store_file
+
+    return {
+        "storeFile": store_file,
+        "storePassword": props["storePassword"],
+        "keyAlias": props["keyAlias"],
+        "keyPassword": props["keyPassword"],
+    }
+
+
+def get_keystore_file():
+    return get_keystore_config()["storeFile"]
+
+
+def mask_secret(value):
+    value = str(value)
+
+    if not value:
+        return value
+
+    if value.startswith("pass:"):
+        return "pass:***"
+
+    return "***"
+
+
+def printable_command(command):
+    masked_command = []
+    secret_flags = {
+        "-storepass",
+        "-keypass",
+        "--ks-pass",
+        "--key-pass",
+    }
+
+    mask_next = False
+
+    for item in command:
+        item_str = str(item)
+
+        if mask_next:
+            masked_command.append(mask_secret(item_str))
+            mask_next = False
+            continue
+
+        masked_command.append(item_str)
+
+        if item_str in secret_flags:
+            mask_next = True
+
+    return " ".join(
+        f'"{x}"' if " " in x else x
+        for x in masked_command
+    )
+
+
 def resolve_tool(tool):
     """
     Resolves either a full path or a command from PATH.
@@ -148,12 +265,7 @@ def require_tool(tool, name):
 
 
 def run_command(command, cwd=None):
-    printable = " ".join(
-        f'"{str(x)}"' if " " in str(x) else str(x)
-        for x in command
-    )
-
-    print(f"> {printable}")
+    print(f"> {printable_command(command)}")
 
     first = str(command[0]).lower()
     use_shell = is_windows() and (
@@ -213,27 +325,29 @@ def backup_existing_keystore():
     """
     Moves existing keystore to old_keys without overwriting anything.
     """
-    if not KEYSTORE_FILE.exists():
+    keystore_file = get_keystore_file()
+
+    if not keystore_file.exists():
         return None
 
     ensure_dirs()
 
     backup_path = make_non_conflicting_path(
         OLD_KEYS_DIR,
-        KEYSTORE_FILE.name,
+        keystore_file.name,
     )
 
-    print(f"Existing keystore found: {KEYSTORE_FILE}")
+    print(f"Existing keystore found: {keystore_file}")
     print(f"Moving old keystore to: {backup_path}")
 
-    shutil.move(str(KEYSTORE_FILE), str(backup_path))
+    shutil.move(str(keystore_file), str(backup_path))
 
     return backup_path
-
 
 # =========================================================
 # TOOL CHECKS
 # =========================================================
+
 
 def check_tools():
     print_header("Checking tools")
@@ -261,34 +375,38 @@ def generate_keystore():
       build_out/old_keys/
 
     Existing backups are never overwritten.
-    Conflicts are resolved by suffix:
-      release.keystore
-      release_1.keystore
-      release_2.keystore
     """
     print_header("Generating keystore")
 
     ensure_dirs()
 
+    config = get_keystore_config()
+
+    keystore_file = config["storeFile"]
+    key_alias = config["keyAlias"]
+    keystore_pass = config["storePassword"]
+    key_pass = config["keyPassword"]
+
     keytool = require_tool(KEYTOOL, "keytool")
 
-    if KEYSTORE_FILE.exists():
+    if keystore_file.exists():
         if BACKUP_EXISTING_KEYSTORE_ON_GENERATE:
             backup_existing_keystore()
         else:
             raise RuntimeError(
-                f"Keystore already exists: {KEYSTORE_FILE}\n"
-                f"Set BACKUP_EXISTING_KEYSTORE_ON_GENERATE = True to move it to old_keys."
+                f"Keystore already exists: {keystore_file}\n"
+                "Set BACKUP_EXISTING_KEYSTORE_ON_GENERATE = True "
+                "to move it to old_keys."
             )
 
     command = [
         keytool,
         "-genkeypair",
         "-v",
-        "-keystore", str(KEYSTORE_FILE),
-        "-storepass", KEYSTORE_PASS,
-        "-alias", KEY_ALIAS,
-        "-keypass", KEY_PASS,
+        "-keystore", str(keystore_file),
+        "-storepass", keystore_pass,
+        "-alias", key_alias,
+        "-keypass", key_pass,
         "-keyalg", KEY_ALG,
         "-keysize", str(KEY_SIZE),
         "-validity", str(KEY_VALIDITY),
@@ -297,17 +415,18 @@ def generate_keystore():
 
     run_command(command, cwd=PROJECT_ROOT)
 
-    if not KEYSTORE_FILE.exists():
-        raise RuntimeError(f"Keystore was not created: {KEYSTORE_FILE}")
+    if not keystore_file.exists():
+        raise RuntimeError(f"Keystore was not created: {keystore_file}")
 
     print()
     print("[DONE] Keystore generated successfully.")
-    print(f"Keystore: {KEYSTORE_FILE}")
+    print(f"Keystore: {keystore_file}")
 
 
 # =========================================================
 # GRADLE BUILD
 # =========================================================
+
 
 def build_gradle_apk():
     print_header("Building APK with Gradle")
@@ -365,7 +484,10 @@ def find_built_apk():
     print()
     print("[WARN] No APK with 'unsigned' in the file name was found.")
     print(f"[WARN] The newest APK will be used: {newest_apk}")
-    print("[WARN] If this APK is already signed by Gradle, signing may fail or produce an unwanted result.")
+    print(
+        "[WARN] If this APK is already signed by Gradle, signing may fail "
+        "or produce an unwanted result."
+    )
 
     return newest_apk
 
@@ -416,9 +538,16 @@ def sign_apk(input_apk=None):
 
     ensure_dirs()
 
-    if not KEYSTORE_FILE.exists():
+    config = get_keystore_config()
+
+    keystore_file = config["storeFile"]
+    key_alias = config["keyAlias"]
+    keystore_pass = config["storePassword"]
+    key_pass = config["keyPassword"]
+
+    if not keystore_file.exists():
         raise RuntimeError(
-            f"Keystore was not found: {KEYSTORE_FILE}\n"
+            f"Keystore was not found: {keystore_file}\n"
             f"Generate a keystore first using the menu or:\n"
             f"  python android_sign_cli.py genkey"
         )
@@ -437,10 +566,10 @@ def sign_apk(input_apk=None):
     command = [
         apksigner,
         "sign",
-        "--ks", str(KEYSTORE_FILE),
-        "--ks-key-alias", KEY_ALIAS,
-        "--ks-pass", f"pass:{KEYSTORE_PASS}",
-        "--key-pass", f"pass:{KEY_PASS}",
+        "--ks", str(keystore_file),
+        "--ks-key-alias", key_alias,
+        "--ks-pass", f"pass:{keystore_pass}",
+        "--key-pass", f"pass:{key_pass}",
         "--out", str(signed_apk),
         str(aligned_apk),
     ]
@@ -497,9 +626,11 @@ def full_build_align_sign():
     """
     print_header("Full pipeline: build -> align -> sign")
 
-    if not KEYSTORE_FILE.exists():
+    keystore_file = get_keystore_file()
+
+    if not keystore_file.exists():
         raise RuntimeError(
-            f"Keystore was not found: {KEYSTORE_FILE}\n"
+            f"Keystore was not found: {keystore_file}\n"
             f"Full pipeline does not generate keys.\n"
             f"Generate a keystore first using:\n"
             f"  python android_sign_cli.py genkey"
@@ -510,7 +641,7 @@ def full_build_align_sign():
 
     print_header("DONE")
     print(f"Input APK : {apk}")
-    print(f"Keystore  : {KEYSTORE_FILE}")
+    print(f"Keystore  : {keystore_file}")
     print(f"Signed APK: {signed_apk}")
 
 
