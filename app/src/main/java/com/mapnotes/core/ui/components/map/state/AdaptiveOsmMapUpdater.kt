@@ -5,6 +5,7 @@ import com.mapnotes.core.ui.components.map.camera.OsmMapCameraConfig
 import com.mapnotes.core.ui.components.map.camera.applyCameraBounds
 import com.mapnotes.core.ui.components.map.camera.focusOn
 import com.mapnotes.core.domain.model.location.MapPoint
+import com.mapnotes.core.location.mapper.toGeoPoint
 import com.mapnotes.core.ui.components.map.marker.model.MarkerPalette
 import com.mapnotes.core.ui.components.map.marker.model.OsmMarkerSpec
 import com.mapnotes.core.ui.components.map.marker.render.renderKey

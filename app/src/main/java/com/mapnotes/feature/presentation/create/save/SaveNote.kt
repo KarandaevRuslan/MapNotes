@@ -28,16 +28,14 @@ internal fun saveNote(
       editedNote.copy(
         title = trimmedTitle,
         content = trimmedContent,
-        latitude = point.latitude,
-        longitude = point.longitude
+        point = point
       )
     )
   } else {
     notesViewModel.addNote(
       title = trimmedTitle,
       content = trimmedContent,
-      latitude = point.latitude,
-      longitude = point.longitude
+      point = point
     )
   }
 }

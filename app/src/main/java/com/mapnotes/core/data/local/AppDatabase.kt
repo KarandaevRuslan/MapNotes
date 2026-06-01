@@ -5,9 +5,11 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.mapnotes.core.data.local.note.DefaultNotesSeed
 import com.mapnotes.core.data.local.note.NoteDao
 import com.mapnotes.core.data.local.note.NoteEntity
-import com.mapnotes.core.data.local.note.DefaultNotesSeed
+import com.mapnotes.core.data.local.persisted.PersistedAppStateDao
+import com.mapnotes.core.data.local.persisted.PersistedAppStateEntity
 import com.mapnotes.core.data.local.settings.AppSettingsEntity
 import com.mapnotes.core.data.local.settings.SettingsDao
 import kotlinx.coroutines.CoroutineScope
@@ -20,14 +22,15 @@ private const val DatabaseName = "mapnotes_database"
 /**
  * Local Room database for MapNotes.
  *
- * Stores notes and app settings.
+ * Stores notes, app settings, and app runtime state persisted between sessions.
  */
 @Database(
   entities = [
     NoteEntity::class,
-    AppSettingsEntity::class
+    AppSettingsEntity::class,
+    PersistedAppStateEntity::class
   ],
-  version = 2,
+  version = 3,
   exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -41,6 +44,11 @@ abstract class AppDatabase : RoomDatabase() {
    * Returns the DAO for settings operations.
    */
   abstract fun settingsDao(): SettingsDao
+
+  /**
+   * Returns the DAO for persisted app state operations.
+   */
+  abstract fun persistedAppStateDao(): PersistedAppStateDao
 
   companion object {
     @Volatile
@@ -62,6 +70,7 @@ abstract class AppDatabase : RoomDatabase() {
         AppDatabase::class.java,
         DatabaseName
       )
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .addCallback(SeedDatabaseCallback(context))
         .build()
     }

@@ -1,9 +1,9 @@
-package com.mapnotes.core.network
+package com.mapnotes.core.json
 
 import com.squareup.moshi.Moshi
 
 /**
- * Creates Moshi instances used by Retrofit converters.
+ * Creates Moshi instances.
  *
  * Moshi codegen is expected. DTO classes should use
  * `@JsonClass(generateAdapter = true)`.
@@ -11,7 +11,7 @@ import com.squareup.moshi.Moshi
 object MoshiFactory {
 
   /**
-   * Creates a default [Moshi] instance.
+   * Creates a default [com.squareup.moshi.Moshi] instance.
    */
   fun create(): Moshi {
     return Moshi.Builder().build()

@@ -14,6 +14,7 @@ import com.mapnotes.app.rememberMapNotesApp
 import com.mapnotes.core.domain.model.Note
 import com.mapnotes.core.presentation.locationweather.rememberLocationWeatherController
 import com.mapnotes.core.presentation.map.rememberMapLocationController
+import com.mapnotes.core.presentation.persisted.PersistedAppStateViewModel
 import com.mapnotes.core.presentation.settings.SettingsViewModel
 import com.mapnotes.feature.presentation.view.dialogs.ViewNoteDeleteDialogHost
 
@@ -33,7 +34,7 @@ import com.mapnotes.feature.presentation.view.dialogs.ViewNoteDeleteDialogHost
 @Composable
 fun ViewNoteRoute(
   note: Note?,
-  settingsViewModel: SettingsViewModel,
+  persistedAppStateViewModel: PersistedAppStateViewModel,
   onBackClick: () -> Unit,
   onEditClick: (Long) -> Unit,
   onDeleteClick: (Long) -> Unit
@@ -64,7 +65,7 @@ fun ViewNoteRoute(
     locationViewModelKey = "current-location-note-${currentNote.id}",
     permissionViewModelKey = "current-location-permission-note-${currentNote.id}",
     locationResolver = app.locationResolver,
-    settingsViewModel = settingsViewModel,
+    persistedAppStateViewModel = persistedAppStateViewModel,
     requestPermissionOnStart = false,
     enablePolling = true
   )

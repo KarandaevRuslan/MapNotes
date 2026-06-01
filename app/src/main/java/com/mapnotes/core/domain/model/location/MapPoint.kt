@@ -1,7 +1,6 @@
 package com.mapnotes.core.domain.model.location
 
 import androidx.compose.runtime.Immutable
-import org.osmdroid.util.GeoPoint
 
 /**
  * Represents a geographical coordinate used by the map layer.
@@ -15,19 +14,4 @@ import org.osmdroid.util.GeoPoint
 data class MapPoint(
   val latitude: Double,
   val longitude: Double
-) {
-  /**
-   * Converts this map-level point into an OSMDroid point.
-   */
-  fun toGeoPoint(): GeoPoint = GeoPoint(latitude, longitude)
-}
-
-/**
- * Converts an OSMDroid [GeoPoint] into a map-level [MapPoint].
- */
-fun GeoPoint.toMapPoint(): MapPoint {
-  return MapPoint(
-    latitude = latitude,
-    longitude = longitude
-  )
-}
+)

@@ -5,38 +5,57 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalContext
+import com.mapnotes.core.data.local.AppDatabase
+import com.mapnotes.core.data.repository.LocalNoteRepository
+import com.mapnotes.core.data.repository.LocalPersistedAppStateRepository
+import com.mapnotes.core.data.repository.LocalSettingsRepository
 import com.mapnotes.core.domain.repository.NoteRepository
+import com.mapnotes.core.domain.repository.PersistedAppStateRepository
 import com.mapnotes.core.domain.repository.SettingsRepository
+import com.mapnotes.core.json.MoshiFactory
 import com.mapnotes.core.location.place.AndroidPlaceNameProvider
 import com.mapnotes.core.location.place.PlaceNameProvider
 import com.mapnotes.core.location.provider.AndroidLocationProvider
 import com.mapnotes.core.location.provider.DeviceLocationProvider
+import com.mapnotes.core.location.resolver.CachingLocationResolver
 import com.mapnotes.core.location.resolver.DefaultLocationResolver
 import com.mapnotes.core.location.resolver.LocationResolver
 import com.mapnotes.core.weather.WeatherProvider
 import com.mapnotes.core.weather.openmeteo.OpenMeteoWeatherProvider
-import com.mapnotes.core.data.local.AppDatabase
-import com.mapnotes.core.data.repository.LocalNoteRepository
-import com.mapnotes.core.data.repository.LocalSettingsRepository
-import com.mapnotes.core.location.resolver.CachingLocationResolver
+import com.squareup.moshi.Moshi
 import org.osmdroid.config.Configuration
 import java.io.File
 
 /**
- * Application class for initializing the database, app services, and osmdroid.
+ * Application class for initializing the database, app services, JSON serialization, and osmdroid.
  * Registered in AndroidManifest.xml using android:name.
  */
 class MapNotesApplication : Application() {
 
   /** Lazy database initialization - created on first access. */
-  val database: AppDatabase by lazy { AppDatabase.Companion.getDatabase(this) }
+  val database: AppDatabase by lazy { AppDatabase.getDatabase(this) }
 
+  /** Shared Moshi instance for JSON serialization. */
+  val moshi: Moshi by lazy {
+    MoshiFactory.create()
+  }
+
+  /** Repository for note operations. */
   val noteRepository: NoteRepository by lazy {
     LocalNoteRepository(database.noteDao())
   }
 
+  /** Repository for user-configurable app settings. */
   val settingsRepository: SettingsRepository by lazy {
     LocalSettingsRepository(database.settingsDao())
+  }
+
+  /** Repository for app runtime state persisted between sessions. */
+  val persistedAppStateRepository: PersistedAppStateRepository by lazy {
+    LocalPersistedAppStateRepository(
+      persistedAppStateDao = database.persistedAppStateDao(),
+      moshi = moshi
+    )
   }
 
   /** Provider for converting coordinates to human-readable place names. */
@@ -56,11 +75,11 @@ class MapNotesApplication : Application() {
         locationProvider = deviceLocationProvider,
         placeNameProvider = placeNameProvider
       ),
-      settingsRepository = settingsRepository
+      persistedAppStateRepository = persistedAppStateRepository
     )
   }
 
-  /** WeatherProvider for loading weather in specific place. */
+  /** WeatherProvider for loading weather in a specific place. */
   val weatherProvider: WeatherProvider by lazy {
     OpenMeteoWeatherProvider()
   }

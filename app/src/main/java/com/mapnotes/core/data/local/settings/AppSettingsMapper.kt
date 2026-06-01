@@ -9,11 +9,7 @@ import com.mapnotes.core.domain.model.ThemeMode
 fun AppSettingsEntity.toDomain(): AppSettings {
   return AppSettings(
     languageCode = languageCode,
-    themeMode = ThemeMode.from(themeMode),
-    lastLatitude = lastLatitude,
-    lastLongitude = lastLongitude,
-    lastPlaceName = lastPlaceName,
-    lastLocationUpdatedAt = lastLocationUpdatedAt
+    themeMode = ThemeMode.from(themeMode)
   )
 }
 
@@ -23,10 +19,6 @@ fun AppSettingsEntity.toDomain(): AppSettings {
 fun AppSettings.toEntity(): AppSettingsEntity {
   return AppSettingsEntity(
     languageCode = languageCode,
-    themeMode = themeMode.name,
-    lastLatitude = lastLatitude,
-    lastLongitude = lastLongitude,
-    lastPlaceName = lastPlaceName,
-    lastLocationUpdatedAt = lastLocationUpdatedAt
+    themeMode = themeMode.name
   )
 }

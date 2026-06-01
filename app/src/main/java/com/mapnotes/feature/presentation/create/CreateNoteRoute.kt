@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.mapnotes.app.rememberMapNotesApp
 import com.mapnotes.core.domain.model.Note
 import com.mapnotes.core.presentation.notes.NotesViewModel
+import com.mapnotes.core.presentation.persisted.PersistedAppStateViewModel
 import com.mapnotes.core.presentation.settings.SettingsViewModel
 import com.mapnotes.feature.presentation.create.effects.CreateNoteRouteEffects
 import com.mapnotes.feature.presentation.create.location.rememberCreateNoteMapLocationController
@@ -27,7 +28,7 @@ import com.mapnotes.feature.ui.components.maps.currentLocationPoint
  * [CreateNoteScreen] remains a stateless UI-only composable.
  *
  * @param notesViewModel ViewModel used to create or update notes.
- * @param settingsViewModel ViewModel used by map location controller for location fallback.
+ * @param persistedAppStateViewModel ViewModel used by map location controller for location fallback.
  * @param editedNote Existing note when the screen is opened in edit mode.
  * @param prefilledLatitude Latitude selected from the map long press flow.
  * @param prefilledLongitude Longitude selected from the map long press flow.
@@ -36,7 +37,7 @@ import com.mapnotes.feature.ui.components.maps.currentLocationPoint
 @Composable
 fun CreateNoteRoute(
   notesViewModel: NotesViewModel,
-  settingsViewModel: SettingsViewModel,
+  persistedAppStateViewModel: PersistedAppStateViewModel,
   editedNote: Note? = null,
   prefilledLatitude: Double? = null,
   prefilledLongitude: Double? = null,
@@ -63,7 +64,7 @@ fun CreateNoteRoute(
 
   val locationController = rememberCreateNoteMapLocationController(
     locationResolver = app.locationResolver,
-    settingsViewModel = settingsViewModel,
+    persistedAppStateViewModel = persistedAppStateViewModel,
     isEditMode = isEditMode,
     initialSelectedPoint = initialSelectedPoint
   )

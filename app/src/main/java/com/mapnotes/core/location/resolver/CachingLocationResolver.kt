@@ -1,22 +1,25 @@
 package com.mapnotes.core.location.resolver
 
-import com.mapnotes.core.domain.repository.SettingsRepository
+import com.mapnotes.core.domain.model.location.MapPoint
+import com.mapnotes.core.domain.model.persisted.LastKnownLocation
+import com.mapnotes.core.domain.repository.PersistedAppStateRepository
 import com.mapnotes.core.location.AppLocation
 import com.mapnotes.core.location.LocatedPlace
+import com.mapnotes.core.location.mapper.toMapPoint
 
 /**
  * Location resolver decorator that stores the last successfully resolved real device location.
  *
  * This resolver delegates location resolving to [delegate]. When [delegate.getLocatedPlace]
  * returns a non-null [LocatedPlace], this resolver saves its coordinates, place name, and update
- * timestamp into [settingsRepository].
+ * timestamp into [persistedAppStateRepository].
  *
  * Default fallback locations and explicitly resolved coordinates are intentionally not cached,
  * so app defaults or fixed-coordinate screens do not overwrite the user's last real known location.
  */
 class CachingLocationResolver(
   private val delegate: LocationResolver,
-  private val settingsRepository: SettingsRepository,
+  private val persistedAppStateRepository: PersistedAppStateRepository,
   private val currentTimeMillis: () -> Long = { System.currentTimeMillis() }
 ) : LocationResolver {
 
@@ -50,12 +53,16 @@ class CachingLocationResolver(
     return delegate.resolvePlace(location)
   }
 
+  /**
+   * Saves the located place as the last known real device location.
+   */
   private suspend fun cacheLocatedPlace(locatedPlace: LocatedPlace) {
-    settingsRepository.setLastLocation(
-      latitude = locatedPlace.location.latitude,
-      longitude = locatedPlace.location.longitude,
-      placeName = locatedPlace.placeName,
-      updatedAt = currentTimeMillis()
+    persistedAppStateRepository.setLastKnownLocation(
+      LastKnownLocation(
+        point = locatedPlace.toMapPoint(),
+        placeName = locatedPlace.placeName,
+        updatedAt = currentTimeMillis()
+      )
     )
   }
 }

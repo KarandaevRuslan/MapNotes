@@ -5,6 +5,7 @@ import com.mapnotes.core.domain.model.location.MapPoint
 import com.mapnotes.core.location.resolver.LocationResolver
 import com.mapnotes.core.presentation.map.MapLocationController
 import com.mapnotes.core.presentation.map.rememberMapLocationController
+import com.mapnotes.core.presentation.persisted.PersistedAppStateViewModel
 import com.mapnotes.core.presentation.settings.SettingsViewModel
 import com.mapnotes.feature.presentation.create.CREATE_NOTE_LOCATION_VIEW_MODEL_KEY
 import com.mapnotes.feature.presentation.create.CREATE_NOTE_PERMISSION_VIEW_MODEL_KEY
@@ -20,7 +21,7 @@ import com.mapnotes.feature.presentation.create.CREATE_NOTE_PERMISSION_VIEW_MODE
  * suitable for map-based screens.
  *
  * @param locationResolver Resolver used to obtain current device location.
- * @param settingsViewModel ViewModel used by the map controller for last location fallback.
+ * @param persistedAppStateViewModel ViewModel used by the map controller for last location fallback.
  * @param isEditMode Whether the screen is opened in edit mode.
  * @param initialSelectedPoint Point selected before opening the screen.
  * @return Map location controller used by the route.
@@ -28,7 +29,7 @@ import com.mapnotes.feature.presentation.create.CREATE_NOTE_PERMISSION_VIEW_MODE
 @Composable
 internal fun rememberCreateNoteMapLocationController(
   locationResolver: LocationResolver,
-  settingsViewModel: SettingsViewModel,
+  persistedAppStateViewModel: PersistedAppStateViewModel,
   isEditMode: Boolean,
   initialSelectedPoint: MapPoint?
 ): MapLocationController {
@@ -36,7 +37,7 @@ internal fun rememberCreateNoteMapLocationController(
     locationViewModelKey = CREATE_NOTE_LOCATION_VIEW_MODEL_KEY,
     permissionViewModelKey = CREATE_NOTE_PERMISSION_VIEW_MODEL_KEY,
     locationResolver = locationResolver,
-    settingsViewModel = settingsViewModel,
+    persistedAppStateViewModel = persistedAppStateViewModel,
     requestPermissionOnStart = shouldRequestCurrentLocationOnStart(
       isEditMode = isEditMode,
       initialSelectedPoint = initialSelectedPoint

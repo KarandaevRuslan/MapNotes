@@ -1,51 +1,46 @@
 package com.mapnotes.core.json.import_json.notes
 
+import com.mapnotes.core.data.json.note.NoteJson
+import com.mapnotes.core.data.json.note.toDomain
 import com.mapnotes.core.domain.model.Note
-import org.json.JSONArray
-import org.json.JSONObject
-
-private const val NOTES_IMPORT_SCHEMA_VERSION = 1
+import com.mapnotes.core.json.JSON_SCHEMA_VERSION
+import com.squareup.moshi.JsonClass
+import com.squareup.moshi.Moshi
 
 /**
- * Parses exported notes JSON.
- *
- * Supports both single-note exports:
- * {
- *   "schemaVersion": 1,
- *   "note": { ... }
- * }
- *
- * and multi-note exports:
- * {
- *   "schemaVersion": 1,
- *   "notes": [ ... ]
- * }
+ * Parses exported notes JSON using Moshi.
  *
  * @param json Raw JSON document content.
+ * @param moshi Moshi instance used for JSON deserialization.
  * @param preserveIds Whether imported notes should keep exported ids.
  * Usually false is safer for importing into an existing database.
  * @return Parsed notes.
  */
 fun parseNotesImportJson(
   json: String,
+  moshi: Moshi,
   preserveIds: Boolean = false
 ): List<Note> {
-  val root = JSONObject(json)
+  val adapter = moshi.adapter(NotesImportJson::class.java)
+  val importJson = adapter.fromJson(json)
+    ?: error("Invalid notes import JSON")
 
-  validateSchemaVersion(root)
+  validateSchemaVersion(importJson.schemaVersion)
 
   return when {
-    root.has("notes") -> {
-      root
-        .getJSONArray("notes")
-        .toNotesList(preserveIds = preserveIds)
+    importJson.notes != null -> {
+      importJson.notes.map { noteJson ->
+        noteJson.toDomain(
+          preserveId = preserveIds
+        )
+      }
     }
 
-    root.has("note") -> {
+    importJson.note != null -> {
       listOf(
-        root
-          .getJSONObject("note")
-          .toNote(preserveId = preserveIds)
+        importJson.note.toDomain(
+          preserveId = preserveIds
+        )
       )
     }
 
@@ -55,39 +50,36 @@ fun parseNotesImportJson(
   }
 }
 
-private fun validateSchemaVersion(
-  root: JSONObject
-) {
-  val schemaVersion = root.optInt("schemaVersion", -1)
-
-  if (schemaVersion != NOTES_IMPORT_SCHEMA_VERSION) {
+/**
+ * Validates notes import schema version.
+ */
+private fun validateSchemaVersion(schemaVersion: Int) {
+  if (schemaVersion != JSON_SCHEMA_VERSION) {
     error("Unsupported notes schema version: $schemaVersion")
   }
 }
 
-private fun JSONArray.toNotesList(
-  preserveIds: Boolean
-): List<Note> {
-  return buildList {
-    for (index in 0 until length()) {
-      add(
-        getJSONObject(index).toNote(
-          preserveId = preserveIds
-        )
-      )
-    }
-  }
-}
+/**
+ * JSON model representing notes import document.
+ *
+ * Supports both single-note and multi-note import formats.
+ */
+@JsonClass(generateAdapter = true)
+internal data class NotesImportJson(
+  val schemaVersion: Int,
+  val note: NoteJson? = null,
+  val notes: List<NoteJson>? = null
+)
 
-private fun JSONObject.toNote(
+/**
+ * Converts a JSON note model to a domain note model.
+ *
+ * @param preserveId Whether the imported note should keep its exported id.
+ */
+private fun NoteJson.toDomain(
   preserveId: Boolean
 ): Note {
-  return Note(
-    id = if (preserveId) getLong("id") else 0L,
-    title = getString("title"),
-    content = getString("content"),
-    lastUpdatedAtMillis = getLong("lastUpdatedAtMillis"),
-    latitude = getDouble("latitude"),
-    longitude = getDouble("longitude")
+  return toDomain().copy(
+    id = if (preserveId) id else 0L
   )
 }

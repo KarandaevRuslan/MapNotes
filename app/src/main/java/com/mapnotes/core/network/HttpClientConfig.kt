@@ -11,13 +11,13 @@ import java.util.concurrent.TimeUnit
  * @param enableLogging Whether HTTP logging should be enabled.
  */
 data class HttpClientConfig(
-  val connectTimeoutSeconds: Long = DefaultTimeoutSeconds,
-  val readTimeoutSeconds: Long = DefaultTimeoutSeconds,
-  val writeTimeoutSeconds: Long = DefaultTimeoutSeconds,
+  val connectTimeoutSeconds: Long = DEFAULT_TIMEOUT_SECONDS,
+  val readTimeoutSeconds: Long = DEFAULT_TIMEOUT_SECONDS,
+  val writeTimeoutSeconds: Long = DEFAULT_TIMEOUT_SECONDS,
   val enableLogging: Boolean = false
 ) {
   companion object {
-    const val DefaultTimeoutSeconds = 10L
+    const val DEFAULT_TIMEOUT_SECONDS = 10L
   }
 }
 

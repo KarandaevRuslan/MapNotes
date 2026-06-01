@@ -31,20 +31,4 @@ interface SettingsRepository {
    * Updates the selected language code.
    */
   suspend fun setLanguageCode(languageCode: String)
-
-  /**
-   * Updates the last known user location.
-   *
-   * @param latitude Last known user latitude, or null to clear it.
-   * @param longitude Last known user longitude, or null to clear it.
-   * @param placeName Last known human-readable place name, or null to clear it.
-   * @param updatedAt Timestamp in milliseconds when the location was updated,
-   * or null to clear it.
-   */
-  suspend fun setLastLocation(
-    latitude: Double?,
-    longitude: Double?,
-    placeName: String?,
-    updatedAt: Long?
-  )
 }

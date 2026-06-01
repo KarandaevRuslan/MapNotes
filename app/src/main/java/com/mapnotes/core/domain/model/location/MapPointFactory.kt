@@ -20,17 +20,3 @@ fun mapPointOrNull(
     null
   }
 }
-
-/**
- * Creates a [MapPoint] from a nullable [AppLocation].
- */
-fun mapPointOrNull(location: AppLocation?): MapPoint? {
-  return location?.toMapPoint()
-}
-
-/**
- * Creates a [MapPoint] from a nullable [LocatedPlace].
- */
-fun mapPointOrNull(place: LocatedPlace?): MapPoint? {
-  return place?.toMapPoint()
-}

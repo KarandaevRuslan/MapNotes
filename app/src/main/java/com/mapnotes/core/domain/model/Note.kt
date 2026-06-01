@@ -1,5 +1,7 @@
 package com.mapnotes.core.domain.model
 
+import com.mapnotes.core.domain.model.location.MapPoint
+
 /**
  * Domain model representing a user note linked to a geographic point.
  *
@@ -11,6 +13,22 @@ data class Note(
   val title: String,
   val content: String,
   val lastUpdatedAtMillis: Long,
-  val latitude: Double,
+  val point: MapPoint
+) {
+
+  /**
+   * Latitude of the note point.
+   *
+   * Kept for compatibility with code that has not migrated to [point] yet.
+   */
+  val latitude: Double
+    get() = point.latitude
+
+  /**
+   * Longitude of the note point.
+   *
+   * Kept for compatibility with code that has not migrated to [point] yet.
+   */
   val longitude: Double
-)
+    get() = point.longitude
+}

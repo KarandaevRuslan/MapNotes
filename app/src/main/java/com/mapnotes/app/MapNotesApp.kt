@@ -13,6 +13,7 @@ import com.mapnotes.app.navigation.AppNavHost
 import com.mapnotes.app.navigation.rememberAppDestination
 import com.mapnotes.app.scaffold.MapNotesScaffold
 import com.mapnotes.core.presentation.notes.NotesViewModel
+import com.mapnotes.core.presentation.persisted.PersistedAppStateViewModel
 import com.mapnotes.core.presentation.settings.SettingsViewModel
 
 /**
@@ -25,7 +26,8 @@ import com.mapnotes.core.presentation.settings.SettingsViewModel
 @Composable
 fun MapNotesApp(
   app: MapNotesApplication,
-  settingsViewModel: SettingsViewModel
+  settingsViewModel: SettingsViewModel,
+  persistedAppStateViewModel: PersistedAppStateViewModel
 ) {
   val notesViewModel: NotesViewModel = viewModel(
     factory = NotesViewModel.factory(app.noteRepository)
@@ -55,6 +57,7 @@ fun MapNotesApp(
         navController = navController,
         notesViewModel = notesViewModel,
         settingsViewModel = settingsViewModel,
+        persistedAppStateViewModel = persistedAppStateViewModel,
         notes = notes,
         modifier = contentModifier
       )

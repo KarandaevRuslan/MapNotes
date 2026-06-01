@@ -1,6 +1,7 @@
 package com.mapnotes.core.ui.components.map.marker.render
 
 import androidx.compose.runtime.State
+import com.mapnotes.core.location.mapper.toGeoPoint
 import com.mapnotes.core.ui.components.map.marker.model.MarkerPalette
 import com.mapnotes.core.ui.components.map.marker.model.OsmMarkerSpec
 import org.osmdroid.views.MapView

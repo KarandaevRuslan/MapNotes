@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mapnotes.core.domain.model.Note
+import com.mapnotes.core.domain.model.location.MapPoint
 import com.mapnotes.core.domain.repository.NoteRepository
 import com.mapnotes.core.presentation.viewModelFactory
 import kotlinx.coroutines.flow.SharingStarted
@@ -51,8 +52,7 @@ class NotesViewModel(
   fun addNote(
     title: String,
     content: String,
-    latitude: Double,
-    longitude: Double
+    point: MapPoint
   ) {
     viewModelScope.launch {
       noteRepository.insert(
@@ -60,8 +60,7 @@ class NotesViewModel(
           title = title,
           content = content,
           lastUpdatedAtMillis = System.currentTimeMillis(),
-          latitude = latitude,
-          longitude = longitude
+          point = point
         )
       )
     }

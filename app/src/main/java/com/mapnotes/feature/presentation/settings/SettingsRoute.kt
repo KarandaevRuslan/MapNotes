@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mapnotes.BuildConfig
+import com.mapnotes.app.rememberMapNotesApp
 import com.mapnotes.core.domain.model.Note
 import com.mapnotes.core.json.JSON_MIME_TYPE
 import com.mapnotes.core.json.JSON_MIME_TYPES
@@ -24,6 +25,8 @@ fun SettingsRoute(
   settingsViewModel: SettingsViewModel,
   notes: List<Note>
 ) {
+  val app = rememberMapNotesApp()
+
   val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
 
   var showResetDialog by remember { mutableStateOf(false) }
@@ -37,7 +40,10 @@ fun SettingsRoute(
       NOTES_EXPORT_FILE_NAME
     },
     buildContent = { notesToExport ->
-      buildNotesExportJson(notesToExport)
+      buildNotesExportJson(
+        notes = notesToExport,
+        moshi = app.moshi
+      )
     },
     successMessage = "Notes exported.",
     onExportingChange = { exporting ->
@@ -50,6 +56,7 @@ fun SettingsRoute(
     parseContent = { json ->
       parseNotesImportJson(
         json = json,
+        moshi = app.moshi,
         preserveIds = false
       )
     },

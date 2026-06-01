@@ -12,6 +12,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.mapnotes.core.domain.model.Note
 import com.mapnotes.core.presentation.notes.NotesViewModel
+import com.mapnotes.core.presentation.persisted.PersistedAppStateViewModel
 import com.mapnotes.core.presentation.settings.SettingsViewModel
 import com.mapnotes.feature.presentation.create.CreateNoteRoute
 import com.mapnotes.feature.presentation.home.HomeRoute
@@ -30,6 +31,7 @@ fun AppNavHost(
   navController: NavHostController,
   notesViewModel: NotesViewModel,
   settingsViewModel: SettingsViewModel,
+  persistedAppStateViewModel: PersistedAppStateViewModel,
   notes: List<Note>,
   modifier: Modifier = Modifier
 ) {
@@ -48,7 +50,7 @@ fun AppNavHost(
 
       mapRoute(
         notes = notes,
-        settingsViewModel = settingsViewModel,
+        persistedAppStateViewModel = persistedAppStateViewModel,
         onMarkerClick = { noteId ->
           navController.navigate(Routes.viewNote(noteId))
         },
@@ -64,19 +66,19 @@ fun AppNavHost(
 
       createNoteRoute(
         notesViewModel = notesViewModel,
-        settingsViewModel = settingsViewModel,
+        persistedAppStateViewModel = persistedAppStateViewModel,
         onBackClick = navController::popBackStack
       )
 
       editNoteRoute(
         notesViewModel = notesViewModel,
-        settingsViewModel = settingsViewModel,
+        persistedAppStateViewModel = persistedAppStateViewModel,
         onBackClick = navController::popBackStack
       )
 
       viewNoteRoute(
         notesViewModel = notesViewModel,
-        settingsViewModel = settingsViewModel,
+        persistedAppStateViewModel = persistedAppStateViewModel,
         onBackClick = navController::popBackStack,
         onEditClick = { noteId ->
           navController.navigate(Routes.editNote(noteId))
@@ -104,14 +106,14 @@ private fun NavGraphBuilder.homeRoute(
 
 private fun NavGraphBuilder.mapRoute(
   notes: List<Note>,
-  settingsViewModel: SettingsViewModel,
+  persistedAppStateViewModel: PersistedAppStateViewModel,
   onMarkerClick: (Long) -> Unit,
   onLongPressCreateNote: (Double, Double) -> Unit
 ) {
   composable(Routes.MAP) {
     MapRoute(
       notes = notes,
-      settingsViewModel = settingsViewModel,
+      persistedAppStateViewModel = persistedAppStateViewModel,
       onMarkerClick = onMarkerClick,
       onLongPressCreateNote = onLongPressCreateNote
     )
@@ -132,7 +134,7 @@ private fun NavGraphBuilder.settingsRoute(
 
 private fun NavGraphBuilder.createNoteRoute(
   notesViewModel: NotesViewModel,
-  settingsViewModel: SettingsViewModel,
+  persistedAppStateViewModel: PersistedAppStateViewModel,
   onBackClick: () -> Unit
 ) {
   composable(
@@ -152,7 +154,7 @@ private fun NavGraphBuilder.createNoteRoute(
   ) { backStackEntry ->
     CreateNoteRoute(
       notesViewModel = notesViewModel,
-      settingsViewModel = settingsViewModel,
+      persistedAppStateViewModel = persistedAppStateViewModel,
       prefilledLatitude = backStackEntry.getOptionalDoubleArgument(Routes.ARG_LAT),
       prefilledLongitude = backStackEntry.getOptionalDoubleArgument(Routes.ARG_LON),
       onBackClick = onBackClick
@@ -162,7 +164,7 @@ private fun NavGraphBuilder.createNoteRoute(
 
 private fun NavGraphBuilder.editNoteRoute(
   notesViewModel: NotesViewModel,
-  settingsViewModel: SettingsViewModel,
+  persistedAppStateViewModel: PersistedAppStateViewModel,
   onBackClick: () -> Unit
 ) {
   composable(
@@ -188,7 +190,7 @@ private fun NavGraphBuilder.editNoteRoute(
 
     CreateNoteRoute(
       notesViewModel = notesViewModel,
-      settingsViewModel = settingsViewModel,
+      persistedAppStateViewModel = persistedAppStateViewModel,
       editedNote = editedNote,
       onBackClick = onBackClick
     )
@@ -197,7 +199,7 @@ private fun NavGraphBuilder.editNoteRoute(
 
 private fun NavGraphBuilder.viewNoteRoute(
   notesViewModel: NotesViewModel,
-  settingsViewModel: SettingsViewModel,
+  persistedAppStateViewModel: PersistedAppStateViewModel,
   onBackClick: () -> Unit,
   onEditClick: (Long) -> Unit
 ) {
@@ -222,7 +224,7 @@ private fun NavGraphBuilder.viewNoteRoute(
 
     ViewNoteRoute(
       note = noteState.value,
-      settingsViewModel = settingsViewModel,
+      persistedAppStateViewModel = persistedAppStateViewModel,
       onBackClick = onBackClick,
       onEditClick = onEditClick,
       onDeleteClick = { id ->

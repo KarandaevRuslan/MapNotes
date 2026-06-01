@@ -70,27 +70,4 @@ class LocalSettingsRepository(
       ).toEntity()
     )
   }
-
-  /**
-   * Updates the last known user location.
-   */
-  override suspend fun setLastLocation(
-    latitude: Double?,
-    longitude: Double?,
-    placeName: String?,
-    updatedAt: Long?
-  ) {
-    val current = settingsDao.getSettings()
-      ?.toDomain()
-      ?: AppSettings()
-
-    settingsDao.upsert(
-      current.copy(
-        lastLatitude = latitude,
-        lastLongitude = longitude,
-        lastPlaceName = placeName,
-        lastLocationUpdatedAt = updatedAt
-      ).toEntity()
-    )
-  }
 }

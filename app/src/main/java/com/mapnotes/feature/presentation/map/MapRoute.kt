@@ -4,12 +4,13 @@ import androidx.compose.runtime.Composable
 import com.mapnotes.app.rememberMapNotesApp
 import com.mapnotes.core.domain.model.Note
 import com.mapnotes.core.presentation.map.rememberMapLocationController
+import com.mapnotes.core.presentation.persisted.PersistedAppStateViewModel
 import com.mapnotes.core.presentation.settings.SettingsViewModel
 
 @Composable
 fun MapRoute(
   notes: List<Note>,
-  settingsViewModel: SettingsViewModel,
+  persistedAppStateViewModel: PersistedAppStateViewModel,
   onMarkerClick: (Long) -> Unit,
   onLongPressCreateNote: (Double, Double) -> Unit
 ) {
@@ -19,7 +20,7 @@ fun MapRoute(
     locationViewModelKey = "location-map",
     permissionViewModelKey = "location-permission-map",
     locationResolver = app.locationResolver,
-    settingsViewModel = settingsViewModel,
+    persistedAppStateViewModel = persistedAppStateViewModel,
     requestPermissionOnStart = false,
     enablePolling = true
   )

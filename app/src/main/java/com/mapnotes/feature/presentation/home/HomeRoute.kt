@@ -37,7 +37,10 @@ fun HomeRoute(
       note.buildExportFileName()
     },
     buildContent = { note ->
-      buildNoteExportJson(note)
+      buildNoteExportJson(
+        note = note,
+        moshi = app.moshi
+      )
     },
     successMessage = "Note exported."
   )

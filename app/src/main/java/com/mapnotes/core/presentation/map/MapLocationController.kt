@@ -15,6 +15,7 @@ import com.mapnotes.core.presentation.location.LocationController
 import com.mapnotes.core.presentation.location.LocationResolveMode
 import com.mapnotes.core.presentation.location.LocationUiState
 import com.mapnotes.core.presentation.location.rememberLocationController
+import com.mapnotes.core.presentation.persisted.PersistedAppStateViewModel
 import com.mapnotes.core.presentation.settings.SettingsViewModel
 
 private const val LastLocatedPlaceMaxAgeMillis = 24 * 60 * 60 * 1_000L
@@ -54,20 +55,20 @@ class MapLocationController internal constructor(
  *
  * This overload uses Android runtime permission handling through [rememberLocationController].
  * When the current location is unknown, it can fall back to the last fresh location saved
- * in [settingsViewModel].
+ * in [persistedAppStateViewModel].
  */
 @Composable
 fun rememberMapLocationController(
   locationViewModelKey: String,
   permissionViewModelKey: String,
   locationResolver: LocationResolver,
-  settingsViewModel: SettingsViewModel,
+  persistedAppStateViewModel: PersistedAppStateViewModel,
   resolveOnPermissionGranted: Boolean = true,
   resolveOnResume: Boolean = true,
   requestPermissionOnStart: Boolean = false,
   enablePolling: Boolean = true
 ): MapLocationController {
-  val lastLocatedPlace by settingsViewModel.lastLocatedPlace.collectAsState()
+  val lastLocatedPlace by persistedAppStateViewModel.lastLocatedPlace.collectAsState()
 
   val locationController = rememberLocationController(
     locationViewModelKey = locationViewModelKey,
@@ -149,12 +150,11 @@ private fun rememberMapLocationController(
   val actualSuccessState = actualLocationState as? LocationUiState.Success
 
   LaunchedEffect(
-    fallbackSuccessState?.refreshId,
-    fallbackSuccessState?.resolveMode
+    fallbackSuccessState?.refreshId
   ) {
     if (
       fallbackSuccessState != null &&
-      fallbackSuccessState.resolveMode == LocationResolveMode.FullLoading &&
+      actualSuccessState == null &&
       !fallbackLocationFocusWasRequested
     ) {
       fallbackLocationFocusWasRequested = true

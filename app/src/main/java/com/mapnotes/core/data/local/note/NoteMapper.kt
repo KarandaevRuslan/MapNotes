@@ -1,6 +1,7 @@
 package com.mapnotes.core.data.local.note
 
 import com.mapnotes.core.domain.model.Note
+import com.mapnotes.core.domain.model.location.MapPoint
 
 /**
  * Converts a local note entity to a domain note model.
@@ -11,8 +12,10 @@ fun NoteEntity.toDomain(): Note {
     title = title,
     content = content,
     lastUpdatedAtMillis = lastUpdatedAtMillis,
-    latitude = latitude,
-    longitude = longitude
+    point = MapPoint(
+      latitude = latitude,
+      longitude = longitude
+    )
   )
 }
 

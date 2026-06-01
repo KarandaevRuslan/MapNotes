@@ -1,6 +1,7 @@
 package com.mapnotes.core.ui.components.map.camera
 
 import com.mapnotes.core.domain.model.location.MapPoint
+import com.mapnotes.core.location.mapper.toGeoPoint
 import org.osmdroid.views.MapView
 
 /**
